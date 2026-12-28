@@ -1,0 +1,13 @@
+---
+- name: Test Semaphore failure reporting
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Confirm execution started
+      ansible.builtin.debug:
+        msg: "Semaphore started the intentional failure test."
+
+    - name: Intentionally fail this lab task
+      ansible.builtin.fail:
+        msg: "Intentional failure for Semaphore learning."
