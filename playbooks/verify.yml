@@ -19,6 +19,3 @@
     - name: Display successful execution message
       ansible.builtin.debug:
         msg: "Semaphore successfully executed this playbook."
-
-
-        msg: "Intentional failure for Semaphore learning."
