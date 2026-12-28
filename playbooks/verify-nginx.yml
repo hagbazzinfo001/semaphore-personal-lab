@@ -1,7 +1,7 @@
 
 ---
 - name: Verify Nginx Deployment
-  hosts: all
+  hosts: semaphore-target
   become: true
   gather_facts: false
 

@@ -1,6 +1,6 @@
 ---
 - name: Install and Configure Nginx
-  hosts: all
+  hosts: semaphore-target
   become: true
   gather_facts: true
 
