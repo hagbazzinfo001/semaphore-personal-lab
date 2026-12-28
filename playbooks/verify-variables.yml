@@ -1,0 +1,18 @@
+
+---
+- name: Verify Semaphore variable injection
+  hosts: remote
+  gather_facts: false
+
+  tasks:
+    - name: Display application configuration
+      ansible.builtin.debug:
+        msg:
+          - "Application: {{ app_name }}"
+          - "Environment: {{ app_environment }}"
+          - "Application port: {{ app_port }}"
+          - "Deployment region: {{ deployment_region }}"
+
+    - name: Confirm variable injection
+      ansible.builtin.debug:
+        msg: "Semaphore successfully injected the Variable Group values."
