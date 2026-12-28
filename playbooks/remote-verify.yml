@@ -1,0 +1,21 @@
+---
+- name: Verify remote EC2 connectivity
+  hosts: remote
+  gather_facts: false
+
+  tasks:
+    - name: Test SSH connectivity
+      ansible.builtin.ping:
+
+    - name: Get remote hostname
+      ansible.builtin.command: hostname
+      register: remote_hostname
+      changed_when: false
+
+    - name: Display remote hostname
+      ansible.builtin.debug:
+        msg: "Successfully connected to {{ remote_hostname.stdout }}"
+
+    - name: Confirm remote automation
+      ansible.builtin.debug:
+        msg: "Semaphore successfully managed the remote EC2 instance."
