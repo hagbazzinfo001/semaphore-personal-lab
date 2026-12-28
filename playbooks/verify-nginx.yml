@@ -1,0 +1,22 @@
+
+---
+- name: Verify Nginx deployment
+  hosts: remote
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check Nginx service
+      ansible.builtin.command: systemctl is-active nginx
+      register: nginx_service
+      changed_when: false
+
+    - name: Check Nginx HTTP response
+      ansible.builtin.uri:
+        url: http://127.0.0.1
+        status_code: 200
+        return_content: false
+
+    - name: Display deployment verification
+      ansible.builtin.debug:
+        msg: "Nginx deployment verified successfully on {{ inventory_hostname }}."
