@@ -1,0 +1,21 @@
+---
+- name: Verify Semaphore and Ansible execution
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Test Ansible connectivity
+      ansible.builtin.ping:
+
+    - name: Get execution hostname
+      ansible.builtin.command: hostname
+      register: execution_host
+      changed_when: false
+
+    - name: Display execution hostname
+      ansible.builtin.debug:
+        msg: "Ansible is executing on {{ execution_host.stdout }}"
+
+    - name: Display successful execution message
+      ansible.builtin.debug:
+        msg: "Semaphore successfully executed this playbook."
