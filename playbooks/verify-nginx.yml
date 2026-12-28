@@ -1,22 +1,44 @@
 
 ---
-- name: Verify Nginx deployment
-  hosts: remote
+- name: Verify Nginx Deployment
+  hosts: all
   become: true
   gather_facts: false
 
   tasks:
-    - name: Check Nginx service
-      ansible.builtin.command: systemctl is-active nginx
-      register: nginx_service
-      changed_when: false
+    - name: Check Nginx service status
+      ansible.builtin.service_facts:
+
+    - name: Confirm Nginx is running
+      ansible.builtin.assert:
+        that:
+          - "'nginx.service' in ansible_facts.services"
+          - "ansible_facts.services['nginx.service'].state == 'running'"
+        fail_msg: "Nginx is not running."
+        success_msg: "Nginx is installed and running."
 
     - name: Check Nginx HTTP response
       ansible.builtin.uri:
         url: http://127.0.0.1
+        method: GET
         status_code: 200
-        return_content: false
+        return_content: true
+      register: nginx_response
+
+    - name: Verify application configuration variables
+      ansible.builtin.assert:
+        that:
+          - app_name is defined
+          - environment is defined
+          - deployment_region is defined
+        fail_msg: "One or more deployment variables are missing."
+        success_msg: "All deployment variables were received."
 
     - name: Display deployment verification
       ansible.builtin.debug:
-        msg: "Nginx deployment verified successfully on {{ inventory_hostname }}."
+        msg:
+          - "Application: {{ app_name }}"
+          - "Environment: {{ environment }}"
+          - "Deployment region: {{ deployment_region }}"
+          - "HTTP status: {{ nginx_response.status }}"
+          - "Nginx deployment verified successfully."
