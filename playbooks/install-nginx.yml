@@ -39,7 +39,7 @@
           </head>
           <body>
               <h1>{{ app_name }} is running!</h1>
-              <p>Environment: {{ environment }}</p>
+              <p>Environment: {{ app_environment }}</p>
               <p>Deployment Region: {{ deployment_region }}</p>
               <p>Managed by Ansible and Semaphore.</p>
           </body>
