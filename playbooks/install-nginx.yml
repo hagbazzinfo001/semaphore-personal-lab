@@ -1,3 +1,4 @@
+
 ---
 - name: Install and Configure Nginx
   hosts: semaphore-target
@@ -17,19 +18,19 @@
         state: started
         enabled: true
 
-    - name: Display application configuration
-      ansible.builtin.debug:
-        msg:
-          - "Application: {{ app_name }}"
-          - "Environment: {{ environment }}"
-          - "Deployment region: {{ deployment_region }}"
-          - "HTTP port: 80"
+    - name: Create environment application directory
+      ansible.builtin.file:
+        path: "{{ app_directory }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
 
     - name: Deploy custom application page
       ansible.builtin.copy:
-        dest: /var/www/html/index.html
-        owner: root
-        group: root
+        dest: "{{ app_directory }}/index.html"
+        owner: www-data
+        group: www-data
         mode: '0644'
         content: |
           <!DOCTYPE html>
@@ -41,6 +42,43 @@
               <h1>{{ app_name }} is running!</h1>
               <p>Environment: {{ app_environment }}</p>
               <p>Deployment Region: {{ deployment_region }}</p>
+              <p>HTTP Port: {{ app_port }}</p>
               <p>Managed by Ansible and Semaphore.</p>
           </body>
-          </html>     
+          </html>
+
+    - name: Configure Nginx environment server block
+      ansible.builtin.copy:
+        dest: "/etc/nginx/sites-available/semaphore-{{ app_environment }}"
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          server {
+              listen {{ app_port }};
+              listen [::]:{{ app_port }};
+
+              server_name _;
+
+              root {{ app_directory }};
+              index index.html;
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+
+    - name: Enable Nginx environment configuration
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/semaphore-{{ app_environment }}"
+        dest: "/etc/nginx/sites-enabled/semaphore-{{ app_environment }}"
+        state: link
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
