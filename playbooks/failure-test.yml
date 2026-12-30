@@ -1,0 +1,13 @@
+---
+- name: Test deployment failure handling
+  hosts: semaphore-target
+  gather_facts: false
+
+  tasks:
+    - name: Confirm deployment pipeline started
+      ansible.builtin.debug:
+        msg: "Deployment failure test started."
+
+    - name: Simulate deployment failure
+      ansible.builtin.fail:
+        msg: "Simulated deployment failure for PoC."
