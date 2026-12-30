@@ -43,6 +43,7 @@
               <p>Environment: {{ app_environment }}</p>
               <p>Deployment Region: {{ deployment_region }}</p>
               <p>HTTP Port: {{ app_port }}</p>
+              <p>Automated deployment triggered by Git.</p>
               <p>Managed by Ansible and Semaphore.</p>
           </body>
           </html>
